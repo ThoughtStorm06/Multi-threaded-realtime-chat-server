@@ -1,0 +1,4 @@
+com\github\thoughtstorm06\App.class
+com\github\thoughtstorm06\model\Message.class
+com\github\thoughtstorm06\model\User.class
+com\github\thoughtstorm06\model\Conversation.class
