@@ -6,8 +6,7 @@ CREATE TABLE user (
     user_name VARCHAR(255)
 );
 
-CREATE TABLE messages (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE message (
     userId INT,
     senderName VARCHAR(255),
     receiverId INT,

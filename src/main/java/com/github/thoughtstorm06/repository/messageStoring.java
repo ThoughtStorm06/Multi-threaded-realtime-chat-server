@@ -8,46 +8,61 @@ import com.github.thoughtstorm06.model.Message;
 
 public class messageStoring {
 
-    // messageStoring.java (Update)
-public void storeMessage(int userId, Message message) {
-    String sql = "INSERT INTO messages (userId, senderName, receiverId, senTime, content) VALUES (?, ?, ?, ?, ?)";
-    try (Connection conn = DatabasePool.getConnection();
-         PreparedStatement pstmt = conn.prepareStatement(sql)) {
-        
-        pstmt.setInt(1, userId);
-        pstmt.setString(2, message.getSenderName());
-        pstmt.setInt(3, message.getReceiverId());
-        pstmt.setTimestamp(4, Timestamp.valueOf(message.getSenTime()));
-        pstmt.setString(5, message.getMessage(message.getReceiverId())); // Ensure this returns content!
-        
-        pstmt.executeUpdate();
-    } catch (SQLException e) {
-        e.printStackTrace();
+    public void storeMessage(int userId, Message message) {
+        // Ensure table name 'messages' matches your DB
+        String sql = "INSERT INTO message (userId, senderName, receiverId, senTime, content) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = DatabasePool.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, userId);
+            pstmt.setString(2, message.getSenderName());
+            pstmt.setInt(3, message.getReceiverId());
+            pstmt.setTimestamp(4, Timestamp.valueOf(message.getSenTime()));
+            
+            // FIX: Use getContent() to avoid the null-return from the privacy check
+            pstmt.setString(5, message.getContent()); 
+            
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected > 0) {
+                System.out.println("[DB] Message stored successfully.");
+            }
+        } catch (SQLException e) {
+            System.err.println("[DB Error] Could not store message: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
-}
 
-    public List<Message> retrieveMessages(int userId, int receiverId) {
+    public List<Message> retrieveMessages(int userId, int partnerId) {
         List<Message> messageList = new ArrayList<>();
-        String sql = "SELECT senderName, senTime, content FROM messages WHERE userId = ? AND receiverId = ?";
+        // REVISED SQL: Fetch messages for both sides of the conversation
+        String sql = "SELECT userId, senderName, receiverId, senTime, content FROM message " +
+                     "WHERE (userId = ? AND receiverId = ?) " +
+                     "OR (userId = ? AND receiverId = ?) " +
+                     "ORDER BY senTime ASC";
         
         try (Connection conn = DatabasePool.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setInt(1, userId);
-            pstmt.setInt(2, receiverId);
+            pstmt.setInt(2, partnerId);
+            pstmt.setInt(3, partnerId);
+            pstmt.setInt(4, userId);
             
             try (ResultSet rs = pstmt.executeQuery()) {
                 while(rs.next()) {
-                    String senderName = rs.getString("senderName");
-                    Timestamp senTime = rs.getTimestamp("senTime");
-                    String content = rs.getString("content");
+                    Message message = new Message(
+                        rs.getString("senderName"), 
+                        rs.getInt("receiverId"), 
+                        rs.getString("content")
+                    );
                     
-                    Message message = new Message(senderName, receiverId, content);
-                    message.setSenTime(senTime.toLocalDateTime());
+                    message.setUserId(rs.getInt("userId"));
+                    message.setSenTime(rs.getTimestamp("senTime").toLocalDateTime());
                     messageList.add(message);
                 }
             }
         } catch (SQLException e) {
+            System.err.println("[DB Error] Could not retrieve messages: " + e.getMessage());
             e.printStackTrace();
         }
         return messageList;

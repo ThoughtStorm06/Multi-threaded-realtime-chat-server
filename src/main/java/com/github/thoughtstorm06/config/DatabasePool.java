@@ -8,6 +8,17 @@ import java.sql.SQLException;
 public class DatabasePool {
     private static HikariDataSource dataSource;
 
+    public static void testConnection() {
+    try (Connection conn = getConnection()) {
+        if (conn != null && !conn.isClosed()) {
+            System.out.println("Successfully connected to MySQL database: " + conn.getMetaData().getURL());
+        }
+    } catch (SQLException e) {
+        System.err.println("Database Connection Failed!");
+        e.printStackTrace();
+    }
+}
+
     static {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:mysql://localhost:3306/message_db");

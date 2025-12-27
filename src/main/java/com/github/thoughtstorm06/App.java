@@ -18,6 +18,7 @@ public class App {
     public static final ConcurrentHashMap<Integer, Integer> currentSession = new ConcurrentHashMap<>();
 
     public static void main(String[] args) {
+        DatabasePool.testConnection();
         int port = 8080;
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Server listening on " + port);

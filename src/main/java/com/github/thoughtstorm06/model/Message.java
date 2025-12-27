@@ -4,61 +4,44 @@ import java.time.LocalDateTime;
 
 public class Message {
     private String senderName;
-    private int userId;  //sender's userId
+    private int userId; 
     private int receiverId;
-    private LocalDateTime senTime;    // The specific person this 'copy' is for
+    private LocalDateTime senTime;
     private String content;
 
     public Message(String senderName, int receiverId, String content) {
         this.senderName = senderName;
-        this.receiverId = receiverId; // Set during the 'division' loop
+        this.receiverId = receiverId; 
         this.content = content;
         this.senTime = LocalDateTime.now();     
     }
 
-    // Your privacy check logic
-    public String getMessage(int viewerId) {
-        if (this.receiverId == viewerId) {
-            return content;               
-        }
-        return null;
-
-    }
-    public String setMessage(String content) {
-        this.content = content;
+    // Standard getter for database storage
+    public String getContent() {
         return content;
     }
 
-    public String getSenderName() {
-        return senderName;
+    // Existing privacy check logic for display
+    public String getMessage(int viewerId) {
+        if (this.receiverId == viewerId || this.userId == viewerId) {
+            return content;               
+        }
+        return null;
     }
 
-    public void setSenderName(String senderName) {
-        this.senderName = senderName;
+    public void setContent(String content) {
+        this.content = content;
     }
 
-    public int getReceiverId() {
-        return receiverId;
-    }
+    public String getSenderName() { return senderName; }
+    public void setSenderName(String senderName) { this.senderName = senderName; }
 
-    public void setReceiverId(int receiverId) {
-        this.receiverId = receiverId;
-    }
+    public int getReceiverId() { return receiverId; }
+    public void setReceiverId(int receiverId) { this.receiverId = receiverId; }
 
-    public LocalDateTime getSenTime() {
-        return senTime;
-    }
+    public LocalDateTime getSenTime() { return senTime; }
+    public void setSenTime(LocalDateTime senTime) { this.senTime = senTime; }
 
-    public void setSenTime(LocalDateTime senTime) {
-        this.senTime = senTime;
-    }
-
-    public int getUserId() {
-        return userId;
-    }
-
-    public void setUserId(int userId) {
-        this.userId = userId;
-    }
-    
+    public int getUserId() { return userId; }
+    public void setUserId(int userId) { this.userId = userId; }
 }
