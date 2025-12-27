@@ -16,12 +16,7 @@ public class Access {
             
             return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            // Handle duplicate IDs specifically
-            if (e instanceof SQLIntegrityConstraintViolationException) {
-                System.err.println("Error: User ID " + user.getId() + " already exists.");
-            } else {
                 e.printStackTrace();
-            }
             return false;
         }
     }
@@ -41,7 +36,6 @@ public class Access {
             e.printStackTrace();
             return false;
         }
-        // Removed finally { return 0; } - it was overriding your logic!
     }
 
     public boolean updateName(User user, String newName) {
@@ -73,4 +67,18 @@ public class Access {
             return false;
         }
     }
+
+    public boolean checkUserExists(int userId) {
+    String query = "SELECT 1 FROM user WHERE user_id = ?";
+    try (Connection conn = DatabasePool.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(query)) {
+        pstmt.setInt(1, userId);
+        try (ResultSet rs = pstmt.executeQuery()) {
+            return rs.next(); // Returns true if ID exists
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+        return false;
+    }
+}
 }

@@ -3,6 +3,8 @@ package com.github.thoughtstorm06.repository;
 import java.sql.*;
 import com.github.thoughtstorm06.config.DatabasePool;
 import com.github.thoughtstorm06.model.Conversation;
+import java.util.HashMap;
+import java.util.Map;
 
 public class contactLog {
 
@@ -28,7 +30,7 @@ public class contactLog {
         }
     }
 
-    public void deleteContactLog(int userId, int memberId) {
+    public boolean deleteContactLog(int userId, int memberId) {
         String sql = "DELETE FROM conversation WHERE userId = ? AND memberId = ?";
         try (Connection conn = DatabasePool.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -37,17 +39,16 @@ public class contactLog {
             pstmt.setInt(2, memberId);
             
             int rowsAffected = pstmt.executeUpdate();
-            if (rowsAffected > 0) {
-                System.out.println("Contact log deleted successfully.");
-            } else {
-                System.out.println("No contact log found to delete.");
-            }
+            if (rowsAffected > 0) 
+                return true;
+            
         } catch (SQLException e) {
             e.printStackTrace();
         }
+        return false;
     }
 
-    public void updateChatName(int userId, int memberId, String newChatName) {
+    public boolean updateChatName(int userId, int memberId, String newChatName) {
         String sql = "UPDATE conversation SET chatName = ? WHERE userId = ? AND memberId = ?";
         try (Connection conn = DatabasePool.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -57,17 +58,16 @@ public class contactLog {
             pstmt.setInt(3, memberId);
             
             int rowsAffected = pstmt.executeUpdate();
-            if (rowsAffected > 0) {
-                System.out.println("Chat name updated successfully.");
-            } else {
-                System.out.println("No contact log found to update.");
-            }
+            if (rowsAffected > 0) 
+                return true;
         } catch (SQLException e) {
             e.printStackTrace();
         }
+        return false;
     }
 
-    public void readContactLog(int userId) {
+    public Map<String,Integer> readContactLog(int userId) {
+        Map<String, Integer> contact = new HashMap<>();
         String sql = "SELECT chatName, memberId FROM conversation WHERE userId = ?";
         try (Connection conn = DatabasePool.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -76,14 +76,15 @@ public class contactLog {
             
             // FIX: Added ResultSet to try-with-resources
             try (ResultSet rs = pstmt.executeQuery()) {
+                
                 while (rs.next()) {
-                    String chatName = rs.getString("chatName");
-                    int memberId = rs.getInt("memberId");
-                    System.out.println("Chat Name: " + chatName + ", Member ID: " + memberId);
+                    contact.put(rs.getString("chatName"), rs.getInt("memberId"));
                 }
+                return contact;
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
+        return contact;
     }
 }

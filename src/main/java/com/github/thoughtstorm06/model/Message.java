@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 public class Message {
     private String senderName;
+    private int userId;  //sender's userId
     private int receiverId;
     private LocalDateTime senTime;    // The specific person this 'copy' is for
     private String content;
@@ -52,5 +53,12 @@ public class Message {
         this.senTime = senTime;
     }
 
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
     
 }

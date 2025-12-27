@@ -1,0 +1,16 @@
+/target/
+
+# Compiled Java files
+*.class
+bin/
+target/
+
+# IDE Settings
+.idea/
+.project
+.settings/
+.vscode/
+
+# Build tools
+*.jar
+*.war
